@@ -1,0 +1,8 @@
+import mongoose from "mongoose";
+
+interface bakeryWorkerSpecialityEntity {
+    id: mongoose.ObjectId,
+    name: String,
+}
+
+export default bakeryWorkerSpecialityEntity;
