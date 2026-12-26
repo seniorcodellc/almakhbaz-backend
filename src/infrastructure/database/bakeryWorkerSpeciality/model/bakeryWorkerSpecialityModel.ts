@@ -3,6 +3,7 @@ import bakeryWorkerSpecialityEntity from "../entity/bakeryWorkerSpecialityEntity
 
 const bakeryWorkerSpecialitySchema = new Schema<bakeryWorkerSpecialityEntity>({
     id: { type: String },
+    bakeryType :{ type: mongoose.Schema.Types.ObjectId, ref: 'BakeryType', required: [true, "Bakery type is required"] },
     name: {
         type: String,
         required: [true, "Name is required"],

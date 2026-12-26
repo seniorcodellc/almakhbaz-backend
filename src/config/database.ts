@@ -1,17 +1,27 @@
 
 import mongoose from 'mongoose';
+import { printGreen, printRed } from '../shared/utils/printColors.js';
 
-async function connectToDatabase(){
-  const dbUri = process.env.DB_URI;
+
+async function connectToDatabase(dbUri: string|undefined): Promise<void> {
   if (!dbUri) {
-    throw new Error('DB_URI is not defined in environment variables');
+    throw new Error('Missing MongoDB connection URI');
   }
 
-  await mongoose.connect(dbUri);
-  console.log('Connected to MongoDB');
   mongoose.connection.on('error', (err) => {
-    console.error('mongoose connection error:', err);
+    printRed("Database", `mongoose connection error: ${err}`);
   });
 
+  mongoose.connection.on('disconnected', () => {
+    printRed("Database", 'MongoDB disconnected');
+  });
+
+  mongoose.connection.on('reconnected', () => {
+    printGreen("Database", 'MongoDB reconnected');
+  });
+
+  await mongoose.connect(dbUri);
+  printGreen("Database", 'Connected to MongoDB');
 }
-export { connectToDatabase }; 
+
+export default connectToDatabase; 

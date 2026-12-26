@@ -79,6 +79,9 @@ export const uploadMultipleImagesAndDoIMageProcessing = (fields: UploadField[]) 
                         const files = (req.files as { [fieldname: string]: Express.Multer.File[] })[name];
 
                         if (files && files.length > 0) {
+                            // Create the target directory (and parents) if it doesn't exist yet
+                            await fs.promises.mkdir(pathInDisk, { recursive: true });
+
                             // Await all files within this specific field to finish processing
                             const imagesPathes = await Promise.all(
                                 files.map(async (file, i) => {

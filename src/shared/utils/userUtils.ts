@@ -15,7 +15,7 @@ class UserUtils {
     };
 
 
-    static createToken = (payload: object): string => {
+    static generateToken = (payload: object): string => {
         const secret = process.env.JWT_SECRET;
         if (!secret) {
             throw new Error("JWT_SECRET is not defined in environment variables");
@@ -28,7 +28,7 @@ class UserUtils {
         return jsonWebToken.sign(payload, secret, options);
     };
 
-    static generateOTP = (): string => {
+    static generateOtp = (): string => {
         // Generates a number between 1000 and 9999
         return crypto.randomInt(1000, 10000).toString();
     };

@@ -8,6 +8,10 @@ import i18nMiddleware from './presentation/middlewares/i18nMiddleware.js';
 import { globalError } from './presentation/middlewares/errorMiddleware.js';
 import bakeryTypeRouter from './infrastructure/database/bakeryTypes/router/bakeryTypeRouter.js';
 import bakeryWorkerSpecialityRouter from './infrastructure/database/bakeryWorkerSpeciality/router/bakeryWorkerSpecialityRouter.js';
+import governorateRouter from './infrastructure/database/governorates/router/governorateRouter.js';
+import cityRouter from './infrastructure/database/cities/router/cityRouter.js';
+import bakeryRouter from './infrastructure/database/bakeryOwnerAuth/router/bakeryRouter.js';
+import bakeryWorkerRouter from './infrastructure/database/bakeryWorkerAuth/router/bakeryWorkerRouter.js';
 const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
 // Load environment variables before anything else that depends on them.
 dotenv.config();
@@ -17,7 +21,7 @@ server.use(bodyParser.json());
 server.use(bodyParser.urlencoded({ extended: true }));
 server.use(i18nMiddleware); // Use the i18n middleware to handle language detection and translation
 server.set('query parser', 'extended');
-server.use('/uploads', express.static(path.join(moduleDirectory, '../public/uploads')));
+server.use('/uploads', express.static(path.join(moduleDirectory, '../public/images')));
 server.use('/landing', express.static(path.join(moduleDirectory, '../public/landing')));
 // -----------------------------------------------------------------------------
 // Application routes
@@ -36,7 +40,10 @@ server.use('/landing', express.static(path.join(moduleDirectory, '../public/land
 
 server.use("/api/v1/bakerytypes", bakeryTypeRouter);
 server.use("/api/v1/bakeryworkerspecialities", bakeryWorkerSpecialityRouter);
-
+server.use("/api/v1/governorates", governorateRouter);
+server.use("/api/v1/cities", cityRouter);
+server.use("/api/v1/auth/bakery",bakeryRouter); ;
+server.use("/api/v1/auth/bakery-worker", bakeryWorkerRouter);
 // -----------------------------------------------------------------------------
 // Public landing page
 // -----------------------------------------------------------------------------

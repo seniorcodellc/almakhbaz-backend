@@ -17,8 +17,13 @@ class BakeryWorkerSpecialityManager {
     });
 
     getAllBakeryWorkerSpecialities = asyncHandler(async (req, res) => {
+        const bakeryType = req.query.bakeryType as string;
+        const filters: Record<string, unknown> = {};
+        if (bakeryType) {
+            filters.bakeryType = bakeryType;
+        }
         const bakeryWorkerSpecialities: listType<bakeryWorkerSpecialityEntity> =
-            await this.bakeryWorkerSpecialityRepo.getAllBakeryWorkerSpecialities();
+            await this.bakeryWorkerSpecialityRepo.getAllBakeryWorkerSpecialities(filters);
         getListSuccess<bakeryWorkerSpecialityEntity>(res, bakeryWorkerSpecialities);
     });
 }
