@@ -3,7 +3,7 @@ import BakeryRepo from "../repo/bakeryOwnerRepo.js";
 import { NextFunction, Request, Response, Router } from "express";
 import { uploadSingleImageAndDoIMageProcessing } from "../../../../presentation/middlewares/imageProcessingMiddleware.js";
 { uploadSingleImageAndDoIMageProcessing }
-import { bakerySignupValidation, verifyOtpValidation } from "../validations/bakeryValidation.js";
+import { bakeryLoginValidation, bakerySignupValidation, verifyOtpValidation } from "../validations/bakeryValidation.js";
 import asyncHandler from "express-async-handler";
 import { printGreen } from "../../../../shared/utils/printColors.js";
 const bakeryRouter = Router({ mergeParams: true });
@@ -19,4 +19,8 @@ bakeryRouter.post("/verify-otp", asyncHandler((req: Request, res: Response, next
     printGreen("post", "Bakery verify OTP route called");
     return next();
 }), verifyOtpValidation, bakeryController.verifyOtp);
+bakeryRouter.post("/login", asyncHandler((req: Request, res: Response, next: NextFunction) => {
+    printGreen("post", "Bakery login route called");
+    return next();
+}), bakeryLoginValidation, bakeryController.login);
 export default bakeryRouter;

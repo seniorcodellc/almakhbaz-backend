@@ -12,6 +12,7 @@ class BakeryWorkerController {
             info: {
                 name: req.body.name,
                 phone: req.body.phone,
+                password: req.body.password,
                 image: req.body.image,
                 nationalIdFront: req.body.nationalIdFront,
                 nationalIdBack: req.body.nationalIdBack,
@@ -25,12 +26,17 @@ class BakeryWorkerController {
         };
 
         const otp = await this.bakeryWorkerRepo.signUp(worker);
-        sendCreated(res, otp.otp, 'Please verify your phone number using the OTP sent to your phone.');
+        sendCreated(res, { otp }, 'Please verify your phone number using the OTP sent to your phone.');
     });
 
     verifyOtp = asyncHandler(async (req: Request, res: Response) => {
         const result = await this.bakeryWorkerRepo.verifyOtp(req.body.phone, req.body.otp);
         sendCreated(res, result, 'Bakery worker account created successfully.');
+    });
+
+    login = asyncHandler(async (req: Request, res: Response) => {
+        const result = await this.bakeryWorkerRepo.login(req.body.phone, req.body.password);
+        sendCreated(res, result, 'Bakery worker logged in successfully.');
     });
 }
 

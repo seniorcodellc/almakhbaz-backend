@@ -3,6 +3,7 @@ import GovernorateModel from '../../governorates/model/governorateModel.js';
 import CityModel from '../../cities/model/cityModel.js';
 import validatorMiddleware from '../../../../presentation/middlewares/validatorMiddleWare.js';
 import BakeryWorkerSpecialityModel from '../../bakeryWorkerSpeciality/model/bakeryWorkerSpecialityModel.js';
+import BakeryWorkerModel from '../model/bakeryWorkerModel.js';
 import { throwError } from '../../../../shared/utils/helpers.js';
 
 const egyptPhoneRegex = /^01[0125][0-9]{8}$/;
@@ -16,11 +17,23 @@ const ensureExists = (Model: any, message: string) => async (value: string) => {
 
 export const bakeryWorkerSignupValidation = [
     body('name').trim().notEmpty().withMessage('Worker name is required'),
+    body('password')
+        .trim()
+        .notEmpty()
+        .withMessage('Worker password is required')
+        .isLength({ min: 8 })
+        .withMessage('Password must be at least 8 characters long'),
     body('phone')
         .trim()
         .notEmpty()
         .matches(egyptPhoneRegex)
-        .withMessage('Invalid phone number format'),
+        .withMessage('Invalid phone number format')
+        .custom(async (value) => {
+            const existingWorker : any = await BakeryWorkerModel.findOne({ 'info.phone': value });
+            if (existingWorker) throwError(400, 'Phone number is already registered');
+            return true;
+        }),
+
     body('nationalIdFront').trim().notEmpty().withMessage('National ID front image is required'),
     body('nationalIdBack').trim().notEmpty().withMessage('National ID back image is required'),
     body('image').optional().trim().notEmpty().withMessage('Image URL cannot be empty'),
@@ -79,6 +92,22 @@ export const bakeryWorkerSignupValidation = [
         .withMessage('City must be a valid MongoDB ObjectId')
         .custom(ensureExists(CityModel, 'City does not exist')),
     body('street').trim().notEmpty().withMessage('Street is required'),
+    validatorMiddleware,
+];
+
+export const bakeryWorkerLoginValidation = [
+    body('phone')
+        .trim()
+        .notEmpty()
+        .withMessage('Phone number is required')
+        .matches(egyptPhoneRegex)
+        .withMessage('Invalid phone number format'),
+    body('password')
+        .trim()
+        .notEmpty()
+        .withMessage('Password is required')
+        .isLength({ min: 8 })
+        .withMessage('Password must be at least 8 characters long'),
     validatorMiddleware,
 ];
 

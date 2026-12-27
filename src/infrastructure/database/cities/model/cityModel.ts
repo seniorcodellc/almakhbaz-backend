@@ -1,5 +1,6 @@
 import mongoose, { Schema, Model } from "mongoose";
 import cityEntity from "../entity/cityEntity.js";
+import schemConfig from "../../../../shared/utils/schemConfig.js";
 
 const citySchema = new Schema<cityEntity>({
     id: { type: String },
@@ -13,16 +14,7 @@ const citySchema = new Schema<cityEntity>({
         type: String,
         required: [true, "Name is required"],
     },
-}, {
-    timestamps: true,
-    toJSON: {
-        transform: (doc: any, ret: any) => {
-            ret.id = ret._id.toString();
-            delete ret._id;
-            delete ret.__v;
-        }
-    }
-});
+},schemConfig());
 
 // A city name only has to be unique inside its governorate.
 citySchema.index({ governorate: 1, name: 1 }, { unique: true });

@@ -3,6 +3,8 @@ import BakeryTypeModel from "../../bakeryTypes/model/bakeryTypeModel.js";
 import GovernorateModel from "../../governorates/model/governorateModel.js";
 import CityModel from "../../cities/model/cityModel.js";
 import validatorMiddleware from "../../../../presentation/middlewares/validatorMiddleWare.js";
+import BakeryModel from "../model/bakeryModel.js";
+import { throwError } from "../../../../shared/utils/helpers.js";
 
 const egyptPhoneRegex = /^01[0125][0-9]{8}$/;
 
@@ -24,14 +26,20 @@ export const bakerySignupValidation = [
     check("password")
         .trim()
         .notEmpty()
-        .withMessage("Owner password is required"),
+        .withMessage("Owner password is required").isLength({ min: 8 }).withMessage("Password must be at least 8 characters long"),
 
     check("phone")
         .trim()
         .notEmpty()
         .withMessage("Owner phone is required")
         .matches(egyptPhoneRegex)
-        .withMessage("Invalid phone number format"),
+        .withMessage("Invalid phone number format").custom(async (value) => {
+            const existingBakery = await BakeryModel.findOne({ "owner.phone": value });
+            if (existingBakery) {
+                throwError(400, "Phone number is already registered");
+            }
+            return true;
+        }),
 
     check("governorate")
         .trim()
@@ -74,6 +82,21 @@ export const bakerySignupValidation = [
     validatorMiddleware
 
 ];
+export const bakeryLoginValidation = [
+    body("phone")
+        .trim()
+        .notEmpty()
+        .withMessage("Phone number is required")
+        .matches(egyptPhoneRegex)
+        .withMessage("Invalid phone number format"),
+    body("password")
+        .trim()
+        .notEmpty()
+        .withMessage("Password is required")
+        .isLength({ min: 8 }).withMessage("Password must be at least 8 characters long"),
+    validatorMiddleware
+];
+  
 export const verifyOtpValidation = [
     body("phone")
         .trim().notEmpty()

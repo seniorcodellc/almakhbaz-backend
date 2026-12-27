@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-import BakeryModel from '../../model/bakeryOwnerModel.js';
+import BakeryModel from '../../model/bakeryModel.js';
 import { deleteAll, insertAll } from '../../../../../shared/utils/seederUtils.js';
 
 const dataPath = path.join(import.meta.dirname, '../dummyData/bakeryOwnersData.json');

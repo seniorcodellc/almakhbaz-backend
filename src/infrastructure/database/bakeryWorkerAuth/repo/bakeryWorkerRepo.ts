@@ -9,21 +9,31 @@ import BakeryWorkerOtpModel from '../model/otpModel.js';
 class BakeryWorkerRepo {
     signUp = async (worker: BakeryWorkerEntity) => {
         const otp = UserUtils.generateOtp();
-        return BakeryWorkerOtpModel.create({
+        const hashedOtp = UserUtils.hashOtp(otp);
+        worker.info.password = await UserUtils.hashPassword(worker.info.password);
+        await BakeryWorkerOtpModel.create({
             phone: worker.info.phone,
-            otp,
+            otp: hashedOtp,
             pendingData: worker,
         });
+        return otp;
     };
 
     verifyOtp = async (phone: string, otp: string) => {
-        const otpRecord = await BakeryWorkerOtpModel.findOne({ phone, otp });
-
+        const hashedOtp = UserUtils.hashOtp(otp);
+        const otpRecord = await BakeryWorkerOtpModel.findOne({ phone, otp: hashedOtp })
         if (!otpRecord) throwError(400, 'Invalid or expired verification code');
 
         const pendingData = otpRecord!.pendingData as BakeryWorkerEntity;
         const createdWorker = await BakeryWorkerModel.create(pendingData);
-        await BakeryWorkerOtpModel.deleteOne({ phone, otp });
+
+        await createdWorker.populate([
+            { path: 'info.specialization', select: 'name' },
+            { path: 'workerAddress.governorate', select: 'name' },
+            { path: 'workerAddress.city', select: 'name' },
+        ]);
+
+        await BakeryWorkerOtpModel.deleteOne({ phone, otp: hashedOtp });
 
         const token = UserUtils.generateToken({
             phone,
@@ -32,6 +42,35 @@ class BakeryWorkerRepo {
         });
 
         return { user: createdWorker, token };
+    };
+
+    login = async (phone: string, password: string) => {
+        const worker = await BakeryWorkerModel.findOne({ 'info.phone': phone }).populate([
+            {
+                path: 'info.specialization',
+                select: 'name',
+
+            },
+            {
+                path: 'workerAddress.governorate',
+                select: 'name',
+            },
+            {
+                path: 'workerAddress.city',
+                select: 'name',
+            }
+        ]);
+        if (!worker) throwError(404, 'Bakery worker not found');
+
+        const isMatch = await UserUtils.comparePassword(password, worker!.info.password);
+        if (!isMatch) throwError(400, 'Invalid credentials');
+
+        const token = UserUtils.generateToken({
+            phone,
+            userType: UserType.BAKERY_WORKER,
+            role: UserRole.USER,
+        });
+        return { user: worker, token };
     };
 }
 

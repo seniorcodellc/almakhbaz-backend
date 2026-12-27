@@ -8,10 +8,11 @@ export interface BakeryWorkerAddressEntity{
 export interface BakeryWorkerInfoEntity {
     name: string;
     phone: string;
+    password: string;
     image?: string;
     nationalIdFront: string;
     nationalIdBack: string;
-    specialization: [mongoose.Types.ObjectId];
+    specialization: mongoose.Types.ObjectId[];
 }
 export interface BakeryWorkerEntity {
     info: BakeryWorkerInfoEntity;
